@@ -1,15 +1,14 @@
 import {
   TOGGLE_ADD_BUTTON,
   ADD_HABIT,
+  DELETE_HABIT,
   TOGGLE_WEEK_DETAIL_VIEW,
   INITIALIZE_DATE_STATUS,
   UPDATE_DATE_STATUS,
   CLEAR_MESSAGE,
 } from "../actions";
 
-// initial state with habits, inAddPage to display add button
-// inWeekPage to toggle WeekView and Detail View
-// message to display notification on adding habit
+// Initial state with sample habits, navigation flags, and notification message
 const initialState = {
   habits: [
     { title: "WorkOut", duration: 50, time: "16:40" },
@@ -32,37 +31,41 @@ export default function habitTracker(state = initialState, action) {
       return {
         ...state,
         habits: [action.habit, ...state.habits],
-        message: "ADDED NEW HABIT",
+        message: "Habit added successfully!",
+      };
+    case DELETE_HABIT:
+      return {
+        ...state,
+        habits: state.habits.filter((habit) => habit.title !== action.title),
+        message: `Removed "${action.title}"`,
       };
     case TOGGLE_WEEK_DETAIL_VIEW:
       return {
         ...state,
         inWeekPage: action.status,
       };
-    case INITIALIZE_DATE_STATUS:
+    case INITIALIZE_DATE_STATUS: {
       const newHabits = state.habits.map((habit) => {
-        if (habit.title === action.habit) {
-          // dynamically adding none status for all dates for past seven days
-          const mHabit = {
+        if (habit.title === action.habit && !(action.date in habit)) {
+          return {
             ...habit,
             [action.date]: "none",
           };
-          console.log(mHabit);
-          return mHabit;
         }
         return habit;
       });
-      console.log(newHabits);
       return {
         ...state,
         habits: newHabits,
       };
-    case UPDATE_DATE_STATUS:
+    }
+    case UPDATE_DATE_STATUS: {
       const updatedHabits = state.habits.map((habit) => {
         if (habit.title === action.habit) {
-          // dynamically updating status for a given date and habit
-          habit[`${action.date}`] = action.status;
-          return habit;
+          return {
+            ...habit,
+            [action.date]: action.status,
+          };
         }
         return habit;
       });
@@ -70,6 +73,7 @@ export default function habitTracker(state = initialState, action) {
         ...state,
         habits: updatedHabits,
       };
+    }
     case CLEAR_MESSAGE:
       return {
         ...state,
