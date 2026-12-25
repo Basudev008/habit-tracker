@@ -3,56 +3,65 @@ import { connect } from "react-redux";
 
 import { updateStatus } from "../actions";
 
-class WeekDate extends Component {
-  getStatus(currHabit) {
-    // function which returns status for a particular habit and date (passed as props to this component)
-    var status = "";
-    this.props.state.habits.map((habit) => {
-      if (habit.title === currHabit.title) status = habit[`${this.props.date}`];
-      return habit;
-    });
+const STATUS_LABELS = {
+  done: "Done",
+  notdone: "Missed",
+  none: "Pending",
+};
 
-    return status;
+class WeekDate extends Component {
+  getStatus() {
+    const { habit, date } = this.props;
+    const match = this.props.state.habits.find(
+      (item) => item.title === habit.title
+    );
+    return (match && match[date]) || "none";
   }
 
   changeStatus(status) {
-    // function to change status on clicking on the status
-    var newStatus = "";
+    let newStatus = "none";
     if (status === "none") newStatus = "done";
     else if (status === "done") newStatus = "notdone";
-    else if (status === "notdone") newStatus = "none";
 
     this.props.dispatch(
       updateStatus(this.props.habit.title, this.props.date, newStatus)
     );
   }
+
   render() {
-    const status = this.getStatus(this.props.habit);
+    const { dayName, dateLabel, isToday, habit } = this.props;
+    const status = this.getStatus();
+    const label = `${habit.title} on ${dateLabel}: ${STATUS_LABELS[status]}. Click to change.`;
+
     return (
-      <div className="week-day">
-        <h5>{this.props.date}</h5>
-        <div className="status" onClick={() => this.changeStatus(status)}>
-          {/* Based on status type, various icons are displayed */}
+      <button
+        type="button"
+        className={`week-day status-${status}${isToday ? " is-today" : ""}`}
+        onClick={() => this.changeStatus(status)}
+        aria-label={label}
+        title={`${dateLabel} — ${STATUS_LABELS[status]}`}
+      >
+        <span className="week-day-name">{isToday ? "Today" : dayName}</span>
+        <span className="week-day-date">{dateLabel}</span>
+        <span className="status-icon" aria-hidden="true">
           {status === "done" && (
-            <img
-              src="https://cdn-icons-png.flaticon.com/512/190/190411.png"
-              alt="tick mark"
-            />
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
           )}
           {status === "notdone" && (
-            <img
-              src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png"
-              alt="cross icon"
-            />
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           )}
           {status === "none" && (
-            <img
-              src="https://cdn-icons-png.flaticon.com/512/463/463292.png"
-              alt="three dots"
-            />
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <circle cx="12" cy="12" r="2" fill="currentColor" />
+            </svg>
           )}
-        </div>
-      </div>
+        </span>
+      </button>
     );
   }
 }
@@ -60,4 +69,5 @@ class WeekDate extends Component {
 function mapStateToProps(state) {
   return { state };
 }
+
 export default connect(mapStateToProps)(WeekDate);

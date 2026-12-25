@@ -1,5 +1,6 @@
 export const TOGGLE_ADD_BUTTON = "TOGGLE_ADD_BUTTON";
 export const ADD_HABIT = "ADD_HABIT";
+export const DELETE_HABIT = "DELETE_HABIT";
 export const TOGGLE_WEEK_DETAIL_VIEW = "TOGGLE_WEEK_DETAIL_VIEW";
 export const INITIALIZE_DATE_STATUS = "INITIALIZE_DATE_STATUS";
 export const UPDATE_DATE_STATUS = "UPDATE_DATE_STATUS";
@@ -22,6 +23,14 @@ export function addHabit(title, duration, time) {
       title,
       duration,
     },
+  };
+}
+
+// to delete habit
+export function deleteHabit(title) {
+  return {
+    type: DELETE_HABIT,
+    title,
   };
 }
 

@@ -1,66 +1,135 @@
 import React, { Component } from "react";
 import { connect } from "react-redux";
+import { Link } from "react-router-dom";
 
-import { displayAddButton, addHabit, clearMessage } from "../actions";
+import { displayAddButton, addHabit } from "../actions";
 
 class AddHabit extends Component {
   constructor() {
     super();
     this.state = {
       time: "",
-      duration: 0,
+      duration: "",
       title: "",
+      error: "",
     };
+  }
+
+  componentDidMount() {
+    this.props.dispatch(displayAddButton(true));
   }
 
   componentWillUnmount() {
     this.props.dispatch(displayAddButton(false));
   }
-  addHabitToState = () => {
-    const { title, duration, time } = this.state;
-    // dispatch add habit action and then clear message after three seconds to clear the notification
-    this.props.dispatch(addHabit(title, duration, time));
-    setTimeout(() => this.props.dispatch(clearMessage()), 3000);
-  };
-  handleChange = (type, value) => {
-    // a function to set values of time, duration and title variable in state
-    if (type === "time") {
-      this.setState({
-        time: value,
-      });
-    } else if (type === "duration") {
-      this.setState({
-        duration: value,
-      });
-    } else if (type === "title") {
-      this.setState({
-        title: value,
-      });
+
+  addHabitToState = (e) => {
+    e.preventDefault();
+    const title = this.state.title.trim();
+    const duration = Number(this.state.duration);
+    const { time } = this.state;
+
+    if (!title) {
+      this.setState({ error: "Please enter a habit title." });
+      return;
     }
+    if (!duration || duration <= 0) {
+      this.setState({ error: "Please enter a duration greater than 0 minutes." });
+      return;
+    }
+    if (!time) {
+      this.setState({ error: "Please select a scheduled time." });
+      return;
+    }
+
+    const exists = this.props.state.habits.some(
+      (habit) => habit.title.toLowerCase() === title.toLowerCase()
+    );
+    if (exists) {
+      this.setState({ error: "A habit with this title already exists." });
+      return;
+    }
+
+    this.props.dispatch(addHabit(title, duration, time));
+    this.setState({ title: "", duration: "", time: "", error: "" });
   };
+
+  handleChange = (field, value) => {
+    this.setState({
+      [field]: value,
+      error: "",
+    });
+  };
+
   render() {
-    const { title, duration, time } = this.state;
-    console.log(title, duration, time);
+    const { title, duration, time, error } = this.state;
+
     return (
-      <div className="add-habit">
-        {/* basic input tags and use of onChange function to call handleChange function */}
-        <input
-          type="time"
-          placeholder="Time"
-          onChange={(e) => this.handleChange("time", e.target.value)}
-        />
-        <input
-          type="number"
-          placeholder="Duration(mins)"
-          onChange={(e) => this.handleChange("duration", e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="title"
-          onChange={(e) => this.handleChange("title", e.target.value)}
-        />
-        <button onClick={this.addHabitToState}>ADD HABIT</button>
-      </div>
+      <section className="panel add-habit-panel" aria-label="Add new habit">
+        <div className="panel-header">
+          <div>
+            <h2>Add New Habit</h2>
+            <p className="panel-subtitle">
+              Define a clear title, daily duration, and target time.
+            </p>
+          </div>
+          <Link to="/" className="btn btn-ghost">
+            Back to List
+          </Link>
+        </div>
+
+        <form className="add-habit-form" onSubmit={this.addHabitToState} noValidate>
+          {error && (
+            <div className="form-error" role="alert">
+              {error}
+            </div>
+          )}
+
+          <div className="form-field">
+            <label htmlFor="habit-title">Habit Title</label>
+            <input
+              id="habit-title"
+              type="text"
+              placeholder="e.g., Morning Walk"
+              value={title}
+              onChange={(e) => this.handleChange("title", e.target.value)}
+            />
+          </div>
+
+          <div className="form-row">
+            <div className="form-field">
+              <label htmlFor="habit-duration">Duration (mins)</label>
+              <input
+                id="habit-duration"
+                type="number"
+                min="1"
+                placeholder="e.g., 30"
+                value={duration}
+                onChange={(e) => this.handleChange("duration", e.target.value)}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="habit-time">Scheduled Time</label>
+              <input
+                id="habit-time"
+                type="time"
+                value={time}
+                onChange={(e) => this.handleChange("time", e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="form-actions">
+            <Link to="/" className="btn btn-secondary">
+              Cancel
+            </Link>
+            <button type="submit" className="btn btn-primary">
+              Add Habit
+            </button>
+          </div>
+        </form>
+      </section>
     );
   }
 }

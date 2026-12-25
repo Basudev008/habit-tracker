@@ -1,78 +1,84 @@
-# Habit - Tracker App
+# Habit Tracker
 
-A react app using react router and redux store which displays various habits in detail view as well as in Week view.
-Also you can add habit in the app.
-You can change status of habits as - done, not done & none
+A clean, responsive React + Redux web app for organizing daily habits and tracking your progress across the past 7 days.
 
-Hosted URL: https://habit-tracker8.netlify.app/
+**Live Demo:** https://habit-tracker8.netlify.app/
 
-# Getting Started with Create React App
+## Features
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+- **Detail View (`/`)** — See all habits at a glance with daily duration, scheduled time, total habit count, and daily goal minutes.
+- **Weekly View (`/week`)** — Review the last 7 days for every habit with completion counts and today highlighted.
+- **Interactive Status Toggle** — Click any day card to cycle between **Pending**, **Done**, and **Missed** with instant visual feedback and preserved in-session state.
+- **Add & Delete Habits** — Create new habits from `/add-habit` with validation and toast feedback, or remove habits from either Detail View or Weekly View.
+- **Responsive Design** — Adapts cleanly from desktop to mobile viewports.
 
-## Available Scripts
+## Tech Stack
 
-In the project directory, you can run:
+- **React 18**
+- **Redux** & **React Redux** (with `redux-thunk`)
+- **React Router v6**
+- **Custom CSS** (responsive grid/flex layout, CSS variables, inline SVG icons)
 
-### `npm start`
+## Getting Started
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Prerequisites
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- Node.js (v16 or newer recommended)
+- npm
 
-### `npm test`
+### Installation
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+git clone https://github.com/Basudev008/habit-tracker.git
+cd habit-tracker
+npm install
+```
 
-### `npm run build`
+### Running Locally
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm start
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Opens the app at [http://localhost:3000](http://localhost:3000). The page reloads automatically on edits.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Available Scripts
 
-### `npm run eject`
+| Command | Description |
+| --- | --- |
+| `npm start` | Starts the development server at `http://localhost:3000` |
+| `npm run build` | Creates an optimized production build in the `build/` folder |
+| `npm test` | Launches the test runner in interactive watch mode |
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Project Structure
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```text
+habit-tracker/
+├── public/
+│   ├── favicon.svg       # Vector tab icon
+│   ├── favicon.ico       # Multi-size fallback favicon
+│   ├── logo192.png       # App icon (192×192)
+│   ├── logo512.png       # App icon (512×512)
+│   ├── index.html        # Page title, favicon links, and metadata
+│   └── manifest.json     # Web app manifest
+└── src/
+    ├── actions/
+    │   └── index.js      # Redux action creators
+    ├── reducers/
+    │   └── index.js      # Redux reducer and initial habit state
+    ├── components/
+    │   ├── App.js        # Router setup and layout shell
+    │   ├── Navbar.js     # Header, brand mark, navigation, and toast banner
+    │   ├── DetailView.js # Daily habit list and summary stats
+    │   ├── Habit.js      # Individual habit row
+    │   ├── AddHabit.js   # Form for adding new habits
+    │   ├── WeeklyView.js # 7-day habit overview and legend
+    │   ├── WeeklyHabit.js# Weekly card for a single habit
+    │   └── WeekDate.js   # Interactive day status button
+    ├── index.css         # Theme tokens, layout, and component styles
+    └── index.js          # App entry point and Redux store
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Notes
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- Habit data is currently stored in Redux state in memory (pre-seeded with sample habits: *WorkOut*, *Reading*, and *Sports*). Refreshing the browser resets the state to the defaults.

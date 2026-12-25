@@ -1,48 +1,93 @@
 import React, { Component } from "react";
 import { connect } from "react-redux";
 
-import { addStatusToDate } from "../actions";
+import { addStatusToDate, deleteHabit } from "../actions";
 import WeekDate from "./WeekDate";
+
+function buildLastSevenDays() {
+  const days = [];
+  const today = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today.getTime() - 86400000 * i);
+    const key = `${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
+    days.push({
+      key,
+      dayName: d.toLocaleDateString("en-US", { weekday: "short" }),
+      dateLabel: d.toLocaleDateString("en-US", { day: "numeric", month: "short" }),
+      isToday: i === 0,
+    });
+  }
+  return days;
+}
 
 class WeeklyHabit extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      dateArray: [],
+      days: buildLastSevenDays(),
     };
-    const array = [];
-    const date = new Date();
-    console.log(date);
-    for (let i = 1; i <= 7; i++) {
-      // storing the dates of past seven days in array
-      var newDate = new Date(date - 86400000 * (7 - i));
-      var currDate = `${newDate.getDate()}-${
-        newDate.getMonth() + 1
-      }-${newDate.getFullYear()}`;
-      array.push(currDate);
-    }
-
-    this.state = {
-      dateArray: array,
-    };
-
-    this.state.dateArray.map((date) =>
-      // for each date for each habit setting the status as none as default
-      this.props.dispatch(addStatusToDate(this.props.habit.title, date))
-    );
-    console.log(this.props.state);
   }
+
+  componentDidMount() {
+    this.state.days.forEach((day) => {
+      this.props.dispatch(addStatusToDate(this.props.habit.title, day.key));
+    });
+  }
+
+  handleDelete = () => {
+    this.props.dispatch(deleteHabit(this.props.habit.title));
+  };
+
   render() {
+    const { habit } = this.props;
+    const doneCount = this.state.days.filter(
+      (day) => habit[day.key] === "done"
+    ).length;
+
     return (
-      <div className="habit-week">
-        <h3>{this.props.habit.title}</h3>
+      <article className="habit-week">
+        <div className="habit-week-header">
+          <div className="habit-week-title-group">
+            <h3>{habit.title}</h3>
+            <span className="habit-week-meta">
+              {habit.duration} min &bull; {habit.time}
+            </span>
+          </div>
+          <div className="habit-week-actions">
+            <span className="completion-badge">
+              {doneCount} / 7 done
+            </span>
+            <button
+              type="button"
+              className="btn-icon-danger"
+              onClick={this.handleDelete}
+              aria-label={`Delete ${habit.title}`}
+              title={`Delete ${habit.title}`}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
         <div className="week-days">
-          {this.state.dateArray.map((date) => (
-            // passing habit and date as prop to WeekDate component
-            <WeekDate habit={this.props.habit} date={date} key={date} />
+          {this.state.days.map((day) => (
+            <WeekDate
+              habit={habit}
+              date={day.key}
+              dayName={day.dayName}
+              dateLabel={day.dateLabel}
+              isToday={day.isToday}
+              key={day.key}
+            />
           ))}
         </div>
-      </div>
+      </article>
     );
   }
 }
@@ -50,4 +95,5 @@ class WeeklyHabit extends Component {
 function mapStateToProps(state) {
   return { state };
 }
+
 export default connect(mapStateToProps)(WeeklyHabit);
